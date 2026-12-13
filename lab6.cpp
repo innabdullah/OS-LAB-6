@@ -123,3 +123,74 @@ Result simulate(int policy, int quantum)
     return res;
 }
 
+string policyName(int policy, int quantum)
+{
+    switch (policy) {
+    case FCFS:  return "FCFS";
+    case RR:    return "RR-" + to_string(quantum);
+    case SPN:   return "SPN";
+    case SRT:   return "SRT";
+    case HRRN:  return "HRRN";
+    case FB1:   return "FB-1";
+    case FB2I:  return "FB-2i";
+    case AGING: return "Aging";
+    default:    return "";
+    }
+}
+
+void printTrace(const string &name, const Result &res)
+{
+string line(2 * lastInstant + 8, '-');
+
+ printf("%-6s", name.c_str());
+    for (int t = 0; t <= lastInstant; t++)
+        printf("%d ", t % 10);
+    printf("\n%s\n", line.c_str());
+
+    for (size_t i = 0; i < procs.size(); i++) {
+        printf("%c     |", procs[i].name);
+        for (char c : res.timeline[i])
+            printf("%c|", c);
+        printf(" \n");
+    }
+    printf("%s\n\n", line.c_str());
+}
+
+void printStats(const string &name, const Result &res)
+{
+  int n = procs.size();
+  double sumTurn = 0, sumNorm = 0;
+
+    printf("%s\n", name.c_str());
+
+    printf("Process    |");
+    for (auto &p : procs) printf("  %c  |", p.name);
+
+    printf("\nArrival    |");
+    for (auto &p : procs) printf("%3d  |", p.arrival);
+
+    printf("\nService    |");
+    for (auto &p : procs) printf("%3d  |", p.service);
+    printf(" Mean|");
+
+    printf("\nFinish     |");
+    for (int i = 0; i < n; i++) printf("%3d  |", res.finish[i]);
+    printf("-----|");
+
+    printf("\nTurnaround |");
+    for (int i = 0; i < n; i++) {
+        int turn = res.finish[i] - procs[i].arrival;
+        sumTurn += turn;
+        printf("%3d  |", turn);
+    }
+printf("%5.2f|", sumTurn / n);
+
+printf("\nNormTurn   |");
+    for (int i = 0; i < n; i++) {
+        double norm = double(res.finish[i] - procs[i].arrival) / procs[i].service;
+        sumNorm += norm;
+        printf("%5.2f|", norm);
+    }
+printf("%5.2f|\n\n", sumNorm / n);
+}
+
