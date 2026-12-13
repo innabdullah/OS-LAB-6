@@ -194,3 +194,29 @@ printf("\nNormTurn   |");
 printf("%5.2f|\n\n", sumNorm / n);
 }
 
+int main()
+{
+  string mode, policies;
+    int count;
+  cin >> mode >> policies >> lastInstant >> count;
+
+  procs.resize(count);
+    for (auto &p : procs) {
+        char comma;
+        cin >> p.name >> comma >> p.arrival >> comma >> p.service;
+    }
+
+stringstream list(policies);
+string item;
+    while (getline(list, item, ',')) {
+        int policy = 0, quantum = 1;
+        sscanf(item.c_str(), "%d-%d", &policy, &quantum);
+
+        Result res = simulate(policy, quantum);
+        if (mode == "trace")
+            printTrace(policyName(policy, quantum), res);
+        else
+            printStats(policyName(policy, quantum), res);
+    }
+    return 0;
+}
